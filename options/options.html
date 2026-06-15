@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Job Scraper - Opcje</title>
+  <title>Job Board Scraper — Opcje</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -64,7 +64,7 @@
       color: #333;
     }
     button.secondary:hover { background: #d1d5db; }
-    #folder-status, #status, #download-status {
+    #folder-status, #status {
       font-size: 13px;
       color: #555;
       margin-bottom: 8px;
@@ -121,20 +121,12 @@
 
   <h2>Profil umiejętności</h2>
   <p class="desc">
-    Wpisz technologie, które znasz. Wtyczka porówna je z wymaganymi skills w ofercie
-    i doda sekcję dopasowania do pliku TXT.
+    Wpisz technologie, które znasz. Wtyczka porówna je z wymaganiami oferty
+    i doda pole <code>match</code> w eksporcie JSON.
   </p>
 
   <label for="skills">Twoje umiejętności (oddzielone przecinkami)</label>
   <textarea id="skills" placeholder="Python, FastAPI, Git, SQL, Docker"></textarea>
-
-  <label for="experience">Poziom doświadczenia</label>
-  <select id="experience">
-    <option value="intern">Intern / Staż</option>
-    <option value="junior">Junior</option>
-    <option value="mid">Mid</option>
-    <option value="senior">Senior</option>
-  </select>
 
   <div class="checkbox-row">
     <input type="checkbox" id="autoSave" />

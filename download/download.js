@@ -79,7 +79,7 @@ async function triggerDownload() {
     anchor.click();
     anchor.remove();
     setStatus(`Pobrano: ${pendingExport.filename} - sprawdź folder Pobrane (Cmd+J)`, 'ok');
-    downloadBtn.textContent = '⬇ Pobierz JSON';
+    downloadBtn.textContent = 'Pobierz JSON';
     downloadBtn.disabled = false;
   };
 
@@ -124,7 +124,7 @@ async function triggerDownload() {
       setStatus(`Zapisano: ${path}`, 'ok');
     });
 
-    downloadBtn.textContent = '✅ Pobrano - kliknij ponownie jeśli potrzeba';
+    downloadBtn.textContent = 'Pobrano — pobierz ponownie';
     downloadBtn.disabled = false;
   } catch (err) {
     console.warn('chrome.downloads failed, using anchor:', err);

@@ -17,6 +17,12 @@ let currentTab = null;
 let pollInterval = null;
 let keepAlivePort = null;
 
+const SITE_LABELS = {
+  justjoin: 'JustJoin.IT',
+  rocketjobs: 'RocketJobs',
+  olx: 'OLX Praca',
+};
+
 function startKeepAlive() {
   if (keepAlivePort) return;
   keepAlivePort = chrome.runtime.connect({ name: 'keepalive' });
@@ -30,6 +36,14 @@ function stopKeepAlive() {
     keepAlivePort.disconnect();
     keepAlivePort = null;
   }
+}
+
+function stopPolling() {
+  if (pollInterval) {
+    clearInterval(pollInterval);
+    pollInterval = null;
+  }
+  stopKeepAlive();
 }
 
 function showError(msg) {
@@ -82,6 +96,7 @@ async function checkPendingExportOnLoad() {
     downloadHint.textContent = `Plik gotowy: ${pendingExport.filename}`;
   }
 }
+
 function formatDownloadMessage(state) {
   if (state.downloadError) {
     return { text: `Błąd zapisu: ${state.downloadError}`, fail: true };
@@ -89,7 +104,7 @@ function formatDownloadMessage(state) {
 
   if (state.pendingInPopup || state.lastDownload?.method === 'download-page') {
     return {
-      text: 'Otworzono kartę pobierania - kliknij „Pobierz JSON” na nowej karcie',
+      text: 'Otworzono kartę pobierania — kliknij „Pobierz JSON” na nowej karcie',
       fail: false,
       showButton: true,
     };
@@ -99,24 +114,11 @@ function formatDownloadMessage(state) {
 
   const d = state.lastDownload;
   if (d.method === 'custom') {
-    return {
-      text: `Zapisano ${d.files} plików do wybranego folderu`,
-      fail: false,
-    };
-  }
-
-  if (d.method === 'injected' || d.method === 'chrome') {
-    return {
-      text: `Zapisano: ${d.path} - sprawdź Pobrane (Cmd+J)`,
-      fail: false,
-    };
+    return { text: `Zapisano plik w wybranym folderze`, fail: false };
   }
 
   if (d.path) {
-    return {
-      text: `Zapisano: ${d.path} (${d.files || 1} plików)`,
-      fail: false,
-    };
+    return { text: `Zapisano: ${d.path}`, fail: false };
   }
 
   return null;
@@ -163,11 +165,7 @@ function updateProgressUI(state) {
   if (!state.running && !state.saving) {
     scrapeAllBtn.disabled = false;
     saveOneBtn.disabled = false;
-    if (pollInterval) {
-      clearInterval(pollInterval);
-      pollInterval = null;
-    }
-    stopKeepAlive();
+    stopPolling();
   }
 }
 
@@ -178,21 +176,6 @@ function startPolling() {
     const res = await chrome.runtime.sendMessage({ type: 'GET_STATUS' });
     if (res?.state) updateProgressUI(res.state);
   }, 500);
-}
-
-const SITE_LABELS = {
-  justjoin: 'JustJoin.IT',
-  rocketjobs: 'RocketJobs',
-  olx: 'OLX Praca',
-};
-
-function isSupportedJobUrl(url) {
-  return (
-    url.includes('justjoin.it') ||
-    url.includes('rocketjobs.pl') ||
-    url.includes('olx.pl/praca') ||
-    url.includes('olx.pl/oferta/praca')
-  );
 }
 
 async function init() {
@@ -210,19 +193,19 @@ async function init() {
   const siteLabel = SITE_LABELS[res?.siteId] || 'portalu';
 
   if (res?.pageType === 'detail') {
-    pageStatus.textContent = `Oferta - ${siteLabel}`;
+    pageStatus.textContent = `Oferta — ${siteLabel}`;
     detailActions.classList.remove('hidden');
     return;
   }
 
   if (res?.pageType === 'list') {
     const count = res?.count ?? 0;
-    pageStatus.textContent = `Lista ofert - ${siteLabel}`;
+    pageStatus.textContent = `Lista ofert — ${siteLabel}`;
     listActions.classList.remove('hidden');
     scrapeAllBtn.textContent = `Zescrapuj wszystkie (${count})`;
     offerCount.textContent = count > 0
       ? `${count} ofert na tej stronie (wg. aktualnych filtrów)`
-      : 'Nie znaleziono ofert - odśwież stronę';
+      : 'Nie znaleziono ofert — odśwież stronę';
     return;
   }
 
@@ -241,7 +224,7 @@ scrapeAllBtn.addEventListener('click', async () => {
   if (!listRes?.offers?.length) {
     showError('Nie udało się odczytać ofert. Odśwież stronę i spróbuj ponownie.');
     scrapeAllBtn.disabled = false;
-    stopKeepAlive();
+    stopPolling();
     return;
   }
 
@@ -256,10 +239,7 @@ scrapeAllBtn.addEventListener('click', async () => {
   if (!result?.ok) {
     showError(result?.error || 'Błąd podczas scrapingu');
     scrapeAllBtn.disabled = false;
-    if (pollInterval) {
-      clearInterval(pollInterval);
-      pollInterval = null;
-    }
+    stopPolling();
   }
 });
 
@@ -272,24 +252,10 @@ saveOneBtn.addEventListener('click', async () => {
   startPolling();
 
   const result = await sendToTab('TRIGGER_SAVE');
-
   if (!result?.ok) {
-    const pageInfo = await sendToTab('GET_PAGE_TYPE');
-    const bgResult = await chrome.runtime.sendMessage({
-      type: 'SCRAPE_ONE',
-      offer: {},
-      tabId: currentTab.id,
-      siteId: pageInfo?.siteId,
-      pageUrl: currentTab.url,
-    });
-    if (!bgResult?.ok) {
-      showError('Nie udało się zapisać oferty');
-      saveOneBtn.disabled = false;
-      if (pollInterval) {
-        clearInterval(pollInterval);
-        pollInterval = null;
-      }
-    }
+    showError('Nie udało się zapisać oferty');
+    saveOneBtn.disabled = false;
+    stopPolling();
   }
 });
 

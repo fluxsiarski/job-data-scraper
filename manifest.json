@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Job Board Scraper",
-  "version": "2.0.1",
-  "description": "Scrapuje oferty z JustJoinIT, RocketJobs i OLX Praca - eksport do JSON",
+  "version": "2.0.2",
+  "description": "Scrapuje oferty z JustJoin.IT, RocketJobs i OLX Praca — eksport do JSON",
   "permissions": ["downloads", "storage", "unlimitedStorage", "activeTab", "scripting", "tabs"],
   "host_permissions": [
     "https://justjoin.it/*",
@@ -34,16 +34,23 @@
     {
       "matches": [
         "https://justjoin.it/job-offers*",
-        "https://justjoin.it/job-offers",
-        "https://rocketjobs.pl/oferty-pracy*",
+        "https://rocketjobs.pl/oferty-pracy*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-rsc.js",
+        "content/list-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://www.olx.pl/praca/*",
         "https://olx.pl/praca/*"
       ],
       "js": [
         "lib/site-config.js",
-        "lib/parse-rsc.js",
         "lib/parse-olx.js",
-        "lib/download-trigger.js",
         "content/list-scraper.js"
       ],
       "run_at": "document_idle"
@@ -51,15 +58,23 @@
     {
       "matches": [
         "https://justjoin.it/job-offer/*",
-        "https://rocketjobs.pl/oferta-pracy/*",
+        "https://rocketjobs.pl/oferta-pracy/*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-rsc.js",
+        "content/detail-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
         "https://www.olx.pl/oferta/praca/*",
         "https://olx.pl/oferta/praca/*"
       ],
       "js": [
         "lib/site-config.js",
-        "lib/parse-rsc.js",
         "lib/parse-olx.js",
-        "lib/download-trigger.js",
         "content/detail-scraper.js"
       ],
       "run_at": "document_idle"

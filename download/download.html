@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pobierz oferty - Job Scraper</title>
+  <title>Pobierz oferty — Job Board Scraper</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -25,8 +25,7 @@
       box-shadow: 0 8px 32px rgba(82, 77, 225, 0.15);
       text-align: center;
     }
-    .icon { font-size: 48px; margin-bottom: 16px; }
-    h1 { font-size: 22px; margin-bottom: 8px; }
+    .card-title { font-size: 22px; margin-bottom: 8px; font-weight: 700; }
     p { color: #555; font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
     .filename {
       background: #f3f4f6;
@@ -64,12 +63,11 @@
 </head>
 <body>
   <div class="card">
-    <div class="icon">📋</div>
-    <h1>JSON gotowy do pobrania</h1>
+    <h1 class="card-title">JSON gotowy do pobrania</h1>
     <p id="subtitle" class="loading">Ładuję dane...</p>
     <div id="filename-box" class="filename hidden"></div>
     <p id="stats" class="stats hidden"></p>
-    <button id="download-btn" disabled>⬇ Pobierz JSON</button>
+    <button id="download-btn" disabled>Pobierz JSON</button>
     <p id="status"></p>
     <p class="hint">Jeden plik z ofertami pogrupowanymi po firmach.<br>Sprawdź pobrane: <strong>Cmd+J</strong></p>
   </div>

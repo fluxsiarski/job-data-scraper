@@ -38,7 +38,7 @@ async function getUserSettings() {
   const [skills, download] = await Promise.all([
     new Promise((resolve) => {
       chrome.storage.sync.get(
-        { skills: '', experienceLevel: 'junior', autoSave: false },
+        { skills: '', autoSave: false },
         resolve
       );
     }),
@@ -49,7 +49,6 @@ async function getUserSettings() {
 
 function updateProgress(extra = {}) {
   scrapeState = { ...scrapeState, ...extra };
-  chrome.runtime.sendMessage({ type: 'PROGRESS', state: scrapeState }).catch(() => {});
 }
 
 function sleep(ms) {
@@ -123,7 +122,7 @@ async function processOffer(listOffer, settings, jsonLdFallback, site) {
   }
 
   const merged = mergeOffer(listOffer, detail);
-  if (site) merged.url = buildOfferUrl(site, merged.slug) || merged.url;
+  merged.url = buildOfferUrl(site, merged.slug) || listOffer.url || merged.url;
   const bodyText = htmlToText(merged.bodyHtml);
   const skillMatch = matchSkills(merged.requiredSkills, settings.skills);
 
@@ -149,7 +148,7 @@ async function saveResults(results, options) {
   const companyCount = new Set(results.map((r) => r.companyName)).size;
 
   if (downloadSettings.downloadMode === 'custom') {
-    return exportJsonToCustomDir(jsonName, jsonString, downloadSettings);
+    return exportJsonToCustomDir(jsonName, jsonString);
   }
 
   const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });

@@ -84,11 +84,11 @@ Eksport JSON ──► jeden plik, oferty pogrupowane po firmach
 Na stronie szczegółów oferty:
 
 - użyj przycisku **„Zapisz tę ofertę”** w popupie wtyczki, albo
-- kliknij pływający przycisk **„💾 Zapisz ofertę”** w prawym dolnym rogu strony.
+- kliknij pływający przycisk **„Zapisz ofertę”** w prawym dolnym rogu strony.
 
 ### Ustawienia (opcjonalne)
 
-Kliknij ⚙️ w popupie lub wejdź w ustawienia rozszerzenia:
+Wejdź w ustawienia rozszerzenia (link „Opcje” w popupie):
 
 - **Zapis plików** — podfolder w Pobranych, pytanie przy zapisie lub własny folder na dysku
 - **Profil umiejętności** — lista technologii do porównania z wymaganiami oferty (pole `match` w JSON)
@@ -150,7 +150,7 @@ job-data-scraper/
 ├── options/                   # Strona ustawień
 ├── download/                  # Strona ręcznego pobierania JSON
 ├── lib/
-│   ├── site-config.js         # Konfiguracja platform (JJ / RocketJobs / OLX)
+│   ├── site-config.js         # Konfiguracja platform
 │   ├── parse-rsc.js           # Parser JustJoin / RocketJobs (RSC)
 │   ├── parse-olx.js           # Parser OLX
 │   ├── parse-offer.js         # Merge danych RSC + API
@@ -196,6 +196,4 @@ Główne pliki do edycji przy dodawaniu nowej platformy:
 
 ## Autor
 
-Stworzone przez [zielvik](https://github.com/TWOJ-USERNAME).
-
-Jeśli projekt Ci pomógł, zostaw ⭐ na GitHubie!
+[Wiktor Zieliński](https://github.com/fluxsiarski)

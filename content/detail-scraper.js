@@ -1,4 +1,4 @@
-const BUTTON_ID = 'jjit-scraper-save-btn';
+const BUTTON_ID = 'job-board-scraper-save-btn';
 
 function getPageInfo(pageUrl) {
   const site = detectSite(pageUrl || location.href);
@@ -17,7 +17,7 @@ function createSaveButton() {
 
   const btn = document.createElement('button');
   btn.id = BUTTON_ID;
-  btn.textContent = '💾 Zapisz ofertę';
+  btn.textContent = 'Zapisz ofertę';
   Object.assign(btn.style, {
     position: 'fixed',
     bottom: '24px',
@@ -85,9 +85,12 @@ async function buildOfferHintAsync(site) {
 async function saveCurrentOffer(btn) {
   const site = detectSite(window.location.href);
   const offer = await buildOfferHintAsync(site);
-  if (!offer?.slug && !offer?.id) return;
+  if (!offer?.slug && !offer?.id) {
+    if (btn) setButtonState(btn, 'Nie można odczytać oferty', false);
+    return false;
+  }
 
-  setButtonState(btn, '⏳ Zapisuję...', true);
+  setButtonState(btn, 'Zapisuję...', true);
 
   const jsonLd = site?.platform !== 'olx' ? parseJsonLdOffer(document) : null;
 
@@ -102,17 +105,27 @@ async function saveCurrentOffer(btn) {
     });
 
     if (!response?.ok) {
-      setButtonState(btn, '❌ Błąd', false);
-      setTimeout(() => setButtonState(btn, '💾 Zapisz ofertę', false), 2500);
-      return;
+      setButtonState(btn, 'Błąd zapisu', false);
+      setTimeout(() => setButtonState(btn, 'Zapisz ofertę', false), 2500);
+      return false;
     }
 
     await waitForScrapeComplete();
-    setButtonState(btn, '✅ Zapisano!', false);
-    setTimeout(() => setButtonState(btn, '💾 Zapisz ofertę', false), 2500);
+
+    const status = await chrome.runtime.sendMessage({ type: 'GET_STATUS' });
+    if (status?.state?.downloadError || status?.state?.failed > 0) {
+      setButtonState(btn, 'Błąd zapisu', false);
+      setTimeout(() => setButtonState(btn, 'Zapisz ofertę', false), 2500);
+      return false;
+    }
+
+    setButtonState(btn, 'Zapisano', false);
+    setTimeout(() => setButtonState(btn, 'Zapisz ofertę', false), 2500);
+    return true;
   } catch {
-    setButtonState(btn, '❌ Błąd', false);
-    setTimeout(() => setButtonState(btn, '💾 Zapisz ofertę', false), 2500);
+    setButtonState(btn, 'Błąd zapisu', false);
+    setTimeout(() => setButtonState(btn, 'Zapisz ofertę', false), 2500);
+    return false;
   }
 }
 
@@ -143,8 +156,8 @@ async function maybeAutoSave() {
   if (stored[key]) return;
 
   const btn = document.getElementById(BUTTON_ID);
-  await saveCurrentOffer(btn || createSaveButtonAndGet());
-  await chrome.storage.local.set({ [key]: Date.now() });
+  const ok = await saveCurrentOffer(btn || createSaveButtonAndGet());
+  if (ok) await chrome.storage.local.set({ [key]: Date.now() });
 }
 
 function createSaveButtonAndGet() {
@@ -154,14 +167,13 @@ function createSaveButtonAndGet() {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === 'GET_PAGE_TYPE') {
-    const info = getPageInfo(location.href);
-    sendResponse(info);
+    sendResponse(getPageInfo(location.href));
     return false;
   }
 
   if (message.type === 'TRIGGER_SAVE') {
     const btn = document.getElementById(BUTTON_ID) || createSaveButtonAndGet();
-    saveCurrentOffer(btn).then(() => sendResponse({ ok: true }));
+    saveCurrentOffer(btn).then((ok) => sendResponse({ ok: !!ok }));
     return true;
   }
 
