@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Board Scraper</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Job Scraper</h1>
+    <a href="#" id="options-link" title="Opcje">⚙️</a>
+  </header>
+
+  <p id="page-status" class="status">Sprawdzam stronę...</p>
+
+  <div id="list-actions" class="hidden">
+    <button id="scrape-all-btn" class="primary">Zescrapuj wszystkie</button>
+    <p id="offer-count" class="hint"></p>
+  </div>
+
+  <div id="detail-actions" class="hidden">
+    <button id="save-one-btn" class="primary">Zapisz tę ofertę</button>
+  </div>
+
+  <div id="progress-section" class="hidden">
+    <div class="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+    <p id="progress-text"></p>
+    <ul id="recent-log"></ul>
+  </div>
+
+  <p id="error-msg" class="error hidden"></p>
+  <p id="download-result" class="download-result hidden"></p>
+
+  <button id="download-btn" class="primary hidden">Otwórz stronę pobierania</button>
+  <p id="download-hint" class="hint hidden">Kliknij aby zapisać plik na dysku</p>
+
+  <footer>
+    <a href="#" id="options-link-footer">Ustawienia zapisu i skills →</a>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

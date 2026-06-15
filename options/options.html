@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Scraper - Opcje</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 560px;
+      margin: 40px auto;
+      padding: 0 20px 40px;
+      color: #1a1a2e;
+    }
+    h1 { font-size: 22px; margin-bottom: 8px; }
+    h2 { font-size: 17px; margin: 32px 0 8px; }
+    p.desc { color: #666; margin-bottom: 20px; font-size: 14px; line-height: 1.5; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+    textarea, select, input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+    textarea { min-height: 100px; resize: vertical; }
+    .radio-group { margin-bottom: 16px; }
+    .radio-group label.option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .radio-group input { width: auto; margin-top: 3px; }
+    .radio-group span { font-size: 14px; line-height: 1.4; }
+    .radio-group small { display: block; color: #888; font-weight: 400; margin-top: 2px; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .checkbox-row input { width: auto; }
+    .checkbox-row label { margin: 0; font-weight: 500; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    button {
+      padding: 10px 20px;
+      background: #524de1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #4338ca; }
+    button.secondary {
+      background: #e5e7eb;
+      color: #333;
+    }
+    button.secondary:hover { background: #d1d5db; }
+    #folder-status, #status, #download-status {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    #status { color: #16a34a; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>Ustawienia wtyczki</h1>
+
+  <h2>Zapis plików</h2>
+  <p class="desc">
+    Wybierz gdzie mają trafiać zescrapowane oferty. Jeśli nic nie pojawia się w Pobranych,
+    użyj trybu „Pytaj gdzie zapisać” lub wybierz własny folder.
+  </p>
+
+  <div class="radio-group">
+    <label class="option">
+      <input type="radio" name="downloadMode" value="subfolder" />
+      <span>
+        Podfolder w Pobranych
+        <small>np. ~/Downloads/job-scraps/</small>
+      </span>
+    </label>
+    <label class="option">
+      <input type="radio" name="downloadMode" value="ask" />
+      <span>
+        Pytaj gdzie zapisać
+        <small>Chrome pokaże okno wyboru lokalizacji przy każdym eksporcie</small>
+      </span>
+    </label>
+    <label class="option">
+      <input type="radio" name="downloadMode" value="custom" />
+      <span>
+        Wybrany folder na dysku
+        <small>Zapis bezpośrednio do wskazanego folderu (bez Pobranych Chrome)</small>
+      </span>
+    </label>
+  </div>
+
+  <div id="subfolder-section">
+    <label for="downloadSubfolder">Nazwa podfolderu w Pobranych</label>
+    <input type="text" id="downloadSubfolder" placeholder="job-scraps" />
+  </div>
+
+  <div id="custom-folder-section" class="hidden">
+    <p id="folder-status">Nie wybrano folderu</p>
+    <div class="btn-row">
+      <button type="button" id="pick-folder-btn">Wybierz folder</button>
+      <button type="button" id="clear-folder-btn" class="secondary">Wyczyść wybór</button>
+    </div>
+  </div>
+
+  <h2>Profil umiejętności</h2>
+  <p class="desc">
+    Wpisz technologie, które znasz. Wtyczka porówna je z wymaganymi skills w ofercie
+    i doda sekcję dopasowania do pliku TXT.
+  </p>
+
+  <label for="skills">Twoje umiejętności (oddzielone przecinkami)</label>
+  <textarea id="skills" placeholder="Python, FastAPI, Git, SQL, Docker"></textarea>
+
+  <label for="experience">Poziom doświadczenia</label>
+  <select id="experience">
+    <option value="intern">Intern / Staż</option>
+    <option value="junior">Junior</option>
+    <option value="mid">Mid</option>
+    <option value="senior">Senior</option>
+  </select>
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="autoSave" />
+    <label for="autoSave">Auto-zapis przy otwarciu strony oferty</label>
+  </div>
+
+  <button id="save-btn">Zapisz ustawienia</button>
+  <p id="status"></p>
+
+  <script src="../lib/download-utils.js"></script>
+  <script src="../lib/dir-storage-page.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
