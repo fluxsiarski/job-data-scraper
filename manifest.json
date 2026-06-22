@@ -1,16 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Job Board Scraper",
-  "version": "2.0.2",
-  "description": "Scrapuje oferty z JustJoin.IT, RocketJobs i OLX Praca — eksport do JSON",
-  "permissions": ["downloads", "storage", "unlimitedStorage", "activeTab", "scripting", "tabs"],
+  "version": "2.4.2",
+  "description": "Scrapuje oferty z polskich portali — równoległe zadania, wszystkie strony listy, auto-pobieranie JSON",
+  "permissions": ["downloads", "storage", "unlimitedStorage", "activeTab", "scripting", "tabs", "alarms", "notifications"],
   "host_permissions": [
     "https://justjoin.it/*",
     "https://api.justjoin.it/*",
     "https://rocketjobs.pl/*",
     "https://api.rocketjobs.pl/*",
     "https://www.olx.pl/*",
-    "https://olx.pl/*"
+    "https://olx.pl/*",
+    "https://www.pracuj.pl/*",
+    "https://pracuj.pl/*",
+    "https://*.pracuj.pl/*",
+    "https://talentdays.pl/*",
+    "https://www.talentdays.pl/*",
+    "https://static.talentdays.pl/*",
+    "https://pl.indeed.com/*"
   ],
   "background": {
     "service_worker": "background/service-worker.js"
@@ -51,7 +58,91 @@
       "js": [
         "lib/site-config.js",
         "lib/parse-olx.js",
+        "lib/collect-offers.js",
         "content/list-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.pracuj.pl/praca/*",
+        "https://pracuj.pl/praca/*",
+        "https://it.pracuj.pl/praca/*",
+        "https://*.pracuj.pl/praca/*"
+      ],
+      "exclude_matches": [
+        "https://www.pracuj.pl/praca/*,oferta,*",
+        "https://pracuj.pl/praca/*,oferta,*",
+        "https://it.pracuj.pl/praca/*,oferta,*",
+        "https://*.pracuj.pl/praca/*,oferta,*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-pracuj.js",
+        "lib/collect-offers.js",
+        "content/list-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.pracuj.pl/praca/*,oferta,*",
+        "https://pracuj.pl/praca/*,oferta,*",
+        "https://it.pracuj.pl/praca/*,oferta,*",
+        "https://*.pracuj.pl/praca/*,oferta,*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-pracuj.js",
+        "content/detail-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://talentdays.pl/oferty-pracy-i-stazy*",
+        "https://www.talentdays.pl/oferty-pracy-i-stazy*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-talentdays.js",
+        "lib/collect-offers.js",
+        "content/list-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://talentdays.pl/praca-i-staz/*",
+        "https://www.talentdays.pl/praca-i-staz/*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-talentdays.js",
+        "content/detail-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://pl.indeed.com/jobs*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-indeed.js",
+        "lib/collect-offers.js",
+        "content/list-scraper.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://pl.indeed.com/viewjob*"
+      ],
+      "js": [
+        "lib/site-config.js",
+        "lib/parse-indeed.js",
+        "content/detail-scraper.js"
       ],
       "run_at": "document_idle"
     },

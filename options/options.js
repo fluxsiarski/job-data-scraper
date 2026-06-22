@@ -1,5 +1,6 @@
 const skillsInput = document.getElementById('skills');
 const autoSaveCheckbox = document.getElementById('autoSave');
+const keepExportsCheckbox = document.getElementById('keepExportsAfterDownload');
 const downloadSubfolderInput = document.getElementById('downloadSubfolder');
 const subfolderSection = document.getElementById('subfolder-section');
 const customFolderSection = document.getElementById('custom-folder-section');
@@ -13,6 +14,7 @@ const modeRadios = document.querySelectorAll('input[name="downloadMode"]');
 const DEFAULTS = {
   skills: '',
   autoSave: false,
+  keepExportsAfterDownload: false,
   downloadMode: 'subfolder',
   downloadSubfolder: 'job-scraps',
 };
@@ -58,6 +60,7 @@ clearFolderBtn.addEventListener('click', async () => {
 chrome.storage.sync.get(DEFAULTS, (data) => {
   skillsInput.value = data.skills;
   autoSaveCheckbox.checked = data.autoSave;
+  keepExportsCheckbox.checked = data.keepExportsAfterDownload;
   downloadSubfolderInput.value = data.downloadSubfolder;
 
   modeRadios.forEach((radio) => {
@@ -73,6 +76,7 @@ saveBtn.addEventListener('click', () => {
     {
       skills: skillsInput.value.trim(),
       autoSave: autoSaveCheckbox.checked,
+      keepExportsAfterDownload: keepExportsCheckbox.checked,
       downloadMode: getSelectedMode(),
       downloadSubfolder: downloadSubfolderInput.value.trim() || 'job-scraps',
     },

@@ -2,6 +2,8 @@
 
 Rozszerzenie Chrome (Manifest V3), które zbiera oferty pracy z polskich portali i eksportuje je do **jednego pliku JSON** pogrupowanego po firmach.
 
+**Wersja:** 2.4.2
+
 ![Workflow](docs/screenshots/workflow.png)
 
 ## Obsługiwane platformy
@@ -11,8 +13,11 @@ Rozszerzenie Chrome (Manifest V3), które zbiera oferty pracy z polskich portali
 | **JustJoin.IT** | `justjoin.it/job-offers/...` | `justjoin.it/job-offer/...` |
 | **RocketJobs** | `rocketjobs.pl/oferty-pracy/...` | `rocketjobs.pl/oferta-pracy/...` |
 | **OLX Praca** | `olx.pl/praca/...` | `olx.pl/oferta/praca/...` |
+| **Pracuj.pl** | `pracuj.pl/praca/...` | `pracuj.pl/praca/...,oferta,{id}` |
+| **Talent Days** | `talentdays.pl/oferty-pracy-i-stazy/...` | `talentdays.pl/praca-i-staz/...` |
+| **Indeed** | `pl.indeed.com/jobs?...` | `pl.indeed.com/viewjob?jk=...` |
 
-> Ustawiasz filtry **na stronie portalu** (miasto, typ umowy, wynagrodzenie itd.). Wtyczka scrapuje wszystkie oferty **widoczne na aktualnej stronie listy**.
+> Ustawiasz filtry **na stronie portalu** (miasto, typ umowy, wynagrodzenie itd.). Domyślnie wtyczka scrapuje oferty z **bieżącej strony listy**; na OLX, Pracuj.pl, Talent Days i Indeed możesz też zebrać **wszystkie strony** jednym kliknięciem.
 
 ---
 
@@ -31,9 +36,9 @@ Service worker ──► pobiera szczegóły z API każdej oferty
 Eksport JSON ──► jeden plik, oferty pogrupowane po firmach
 ```
 
-1. **Lista** — content script odczytuje oferty z aktualnej strony (Next.js RSC na JustJoin/RocketJobs, stan strony lub karty DOM na OLX).
-2. **Szczegóły** — service worker pobiera pełne dane z API portali (z lekkim rate-limitingiem).
-3. **Eksport** — wynik trafia do jednego pliku `.json` z metadanymi i sekcją `companies[]`.
+1. **Lista** — content script odczytuje oferty (RSC + scroll na JustJoin/RocketJobs, `__PRERENDERED_STATE__` na OLX, `__NEXT_DATA__` na Pracuj.pl, API z cursorem na Talent Days, DOM/stan na Indeed).
+2. **Szczegóły** — service worker pobiera pełne dane (REST API na OLX/JustJoin, HTML przez kartę na Pracuj/Talent Days/Indeed — z rate-limitingiem).
+3. **Eksport** — wynik trafia do jednego pliku `.json` z metadanymi i sekcją `companies[]`; plik pobiera się automatycznie po zakończeniu zadania.
 
 ---
 
@@ -73,11 +78,11 @@ Eksport JSON ──► jeden plik, oferty pogrupowane po firmach
 
 ![Popup — lista ofert](docs/screenshots/popup-list.png)
 
-4. Naciśnij **„Zescrapuj wszystkie (N)”**.
-5. Poczekaj na zakończenie — wtyczka pobierze szczegóły każdej oferty.
-6. Otworzy się karta pobierania → kliknij **„Pobierz JSON”**.
-
-![Strona pobierania](docs/screenshots/download-page.png)
+4. **Zescrapuj tę stronę (N)** — tylko widoczne oferty na bieżącej stronie listy (na JustJoin/RocketJobs wtyczka najpierw przewija listę do końca).
+5. **Zescrapuj wszystkie strony** — dostępne na OLX, Pracuj.pl, Talent Days i Indeed (automatyczna paginacja / „pokaż więcej”).
+6. Postęp w zakładce **Zadania** — możesz uruchomić scraping na wielu kartach naraz.
+7. JSON zapisuje się automatycznie w Pobranych; po pobraniu wpis znika z listy (chyba że włączysz opcję w ustawieniach).
+8. Przycisk **×** usuwa plik z listy bez pobierania.
 
 ### Zapisywanie pojedynczej oferty
 
@@ -93,6 +98,7 @@ Wejdź w ustawienia rozszerzenia (link „Opcje” w popupie):
 - **Zapis plików** — podfolder w Pobranych, pytanie przy zapisie lub własny folder na dysku
 - **Profil umiejętności** — lista technologii do porównania z wymaganiami oferty (pole `match` w JSON)
 - **Auto-zapis** — automatyczne zapisanie przy otwarciu strony oferty
+- **Zostaw pliki na liście po pobraniu** — domyślnie wyłączone; po pobraniu wpis znika z zakładki Zadania
 
 ---
 
@@ -148,15 +154,21 @@ job-data-scraper/
 │   └── detail-scraper.js      # Zapis pojedynczej oferty
 ├── popup/                     # UI wtyczki (popup)
 ├── options/                   # Strona ustawień
-├── download/                  # Strona ręcznego pobierania JSON
 ├── lib/
 │   ├── site-config.js         # Konfiguracja platform
-│   ├── parse-rsc.js           # Parser JustJoin / RocketJobs (RSC)
-│   ├── parse-olx.js           # Parser OLX
+│   ├── collect-offers.js      # Paginacja list, merge, limity zbierania
+│   ├── parse-rsc.js           # Parser JustJoin / RocketJobs (RSC + scroll)
+│   ├── parse-olx.js           # Parser OLX (stan + DOM + paginacja)
+│   ├── parse-pracuj.js        # Parser Pracuj.pl
+│   ├── parse-talentdays.js    # Parser Talent Days (API + cursor)
+│   ├── parse-indeed.js        # Parser Indeed
 │   ├── parse-offer.js         # Merge danych RSC + API
 │   ├── parse-offer-olx.js     # Merge danych OLX + API
+│   ├── parse-offer-pracuj.js  # Merge danych Pracuj.pl
+│   ├── parse-offer-talentdays.js
+│   ├── parse-offer-indeed.js
 │   ├── format-export.js       # Grupowanie po firmach → JSON
-│   ├── download-utils.js      # Logika zapisu plików
+│   ├── download-utils.js      # Auto-pobieranie, lista eksportów
 │   └── skill-match.js         # Dopasowanie umiejętności
 ├── icons/                     # Ikony rozszerzenia
 └── docs/screenshots/          # Zrzuty ekranu do README
@@ -166,9 +178,10 @@ job-data-scraper/
 
 ## Ograniczenia
 
-- Scrapowana jest **tylko aktualna strona** listy (brak auto-paginacji).
-- Na OLX API może nie zwrócić wszystkich pól dla niektórych ogłoszeń — wtedy używane są dane z listy.
-- Pobieranie pliku wymaga kliknięcia **„Pobierz JSON”** na dedykowanej karcie (najpewniejsza metoda w Chrome MV3).
+- JustJoin / RocketJobs: pełna lista wymaga przewinięcia strony (infinite scroll); brak paginacji URL.
+- Zbieranie wszystkich stron: max **500 ofert** i **50 stron** (OLX/Indeed) na jedno zadanie — limity w `lib/collect-offers.js`.
+- Pracuj.pl / Talent Days / Indeed: wolniejsze pobieranie szczegółów (ochrona przed rate limitem); przy blokadzie wtyczka kontynuuje z danymi z listy.
+- Na OLX API może nie zwrócić wszystkich pól — wtedy używane są dane z listy.
 - Korzystaj zgodnie z regulaminem portali, z których zbierasz dane.
 
 ---

@@ -1,17 +1,5 @@
 const BUTTON_ID = 'job-board-scraper-save-btn';
 
-function getPageInfo(pageUrl) {
-  const site = detectSite(pageUrl || location.href);
-  if (!site) return { pageType: 'unknown', siteId: null, count: 0 };
-
-  const path = new URL(pageUrl || location.href).pathname;
-  if (site.detailPattern.test(path)) {
-    return { pageType: 'detail', siteId: site.id, count: 1 };
-  }
-
-  return { pageType: 'unknown', siteId: site.id, count: 0 };
-}
-
 function createSaveButton() {
   if (document.getElementById(BUTTON_ID)) return;
 
@@ -62,6 +50,43 @@ function buildOfferHint(site) {
     };
   }
 
+  if (site?.platform === 'pracuj') {
+    const pracujJob = parsePracujJobFromDetailPage(document);
+    if (pracujJob) return pracujJob;
+
+    const idMatch = url.match(/,oferta,(\d+)/);
+    if (idMatch) {
+      return {
+        platform: 'pracuj',
+        id: idMatch[1],
+        slug: idMatch[1],
+        title: document.querySelector('h1')?.textContent?.trim() || document.title,
+        url,
+      };
+    }
+  }
+
+  if (site?.platform === 'talentdays') {
+    const job = parseTalentdaysJobFromDetailPage(document);
+    if (job) return job;
+  }
+
+  if (site?.platform === 'indeed') {
+    const job = parseIndeedJobFromDetailPage(document);
+    if (job) return job;
+
+    const jk = new URL(url).searchParams.get('jk');
+    if (jk) {
+      return {
+        platform: 'indeed',
+        id: jk,
+        slug: jk,
+        title: document.querySelector('h1')?.textContent?.trim() || document.title,
+        url: buildIndeedUrl(jk),
+      };
+    }
+  }
+
   const slug = getSlugFromUrl(url, site);
   const jsonLd = parseJsonLdOffer(document);
   return {
@@ -77,6 +102,21 @@ async function buildOfferHintAsync(site) {
   if (site?.platform === 'olx') {
     const olxJob = await parseOlxJobFromDetailPageAsync(document);
     if (olxJob) return olxJob;
+  }
+
+  if (site?.platform === 'pracuj') {
+    const pracujJob = await parsePracujJobFromDetailPageAsync(document);
+    if (pracujJob) return pracujJob;
+  }
+
+  if (site?.platform === 'talentdays') {
+    const job = parseTalentdaysJobFromDetailPage(document);
+    if (job) return job;
+  }
+
+  if (site?.platform === 'indeed') {
+    const job = await parseIndeedJobFromDetailPageAsync(document);
+    if (job) return job;
   }
 
   return buildOfferHint(site);
@@ -166,11 +206,6 @@ function createSaveButtonAndGet() {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === 'GET_PAGE_TYPE') {
-    sendResponse(getPageInfo(location.href));
-    return false;
-  }
-
   if (message.type === 'TRIGGER_SAVE') {
     const btn = document.getElementById(BUTTON_ID) || createSaveButtonAndGet();
     saveCurrentOffer(btn).then((ok) => sendResponse({ ok: !!ok }));
@@ -180,5 +215,13 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return false;
 });
 
-createSaveButton();
-maybeAutoSave();
+function initDetailPage() {
+  const site = detectSite(location.href);
+  if (!site) return;
+  const path = new URL(location.href).pathname;
+  if (!site.detailPattern.test(path)) return;
+  createSaveButton();
+  maybeAutoSave();
+}
+
+initDetailPage();

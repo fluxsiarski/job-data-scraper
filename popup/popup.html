@@ -12,30 +12,53 @@
     <a href="#" id="options-link" title="Opcje">Opcje</a>
   </header>
 
-  <p id="page-status" class="status">Sprawdzam stronę...</p>
+  <nav class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="scraper" role="tab" aria-selected="true">Scraper</button>
+    <button type="button" class="tab" data-tab="jobs" role="tab" aria-selected="false">Zadania</button>
+    <button type="button" class="tab" data-tab="tools" role="tab" aria-selected="false">Narzędzia</button>
+  </nav>
 
-  <div id="list-actions" class="hidden">
-    <button id="scrape-all-btn" class="primary">Zescrapuj wszystkie</button>
-    <p id="offer-count" class="hint"></p>
-  </div>
+  <div id="panel-scraper" class="panel" role="tabpanel">
+    <p id="page-status" class="status">Sprawdzam stronę...</p>
 
-  <div id="detail-actions" class="hidden">
-    <button id="save-one-btn" class="primary">Zapisz tę ofertę</button>
-  </div>
-
-  <div id="progress-section" class="hidden">
-    <div class="progress-bar">
-      <div id="progress-fill"></div>
+    <div id="list-actions" class="hidden">
+      <button id="scrape-page-btn" class="primary">Zescrapuj tę stronę</button>
+      <button id="scrape-all-pages-btn" class="secondary hidden">Zescrapuj wszystkie strony</button>
+      <p id="offer-count" class="hint"></p>
     </div>
-    <p id="progress-text"></p>
-    <ul id="recent-log"></ul>
+
+    <div id="detail-actions" class="hidden">
+      <button id="save-one-btn" class="primary">Zapisz tę ofertę</button>
+    </div>
+
+    <p id="error-msg" class="error hidden"></p>
+    <p id="scraper-hint" class="hint hidden">Postęp wszystkich zadań — zakładka „Zadania”.</p>
   </div>
 
-  <p id="error-msg" class="error hidden"></p>
-  <p id="download-result" class="download-result hidden"></p>
+  <div id="panel-jobs" class="panel hidden" role="tabpanel">
+    <p id="jobs-empty" class="jobs-empty">Brak aktywnych zadań. Uruchom scraping na karcie z listą ofert.</p>
+    <ul id="jobs-list" class="jobs-list hidden"></ul>
 
-  <button id="download-btn" class="primary hidden">Otwórz stronę pobierania</button>
-  <p id="download-hint" class="hint hidden">Kliknij aby zapisać plik na dysku</p>
+    <div id="exports-section" class="exports-section hidden">
+      <p class="exports-title">Gotowe pliki JSON</p>
+      <ul id="exports-list" class="exports-list"></ul>
+      <button id="download-all-btn" class="primary">Pobierz wszystkie</button>
+      <p id="exports-status" class="exports-status hidden"></p>
+    </div>
+  </div>
+
+  <div id="panel-tools" class="panel hidden" role="tabpanel">
+    <p class="tools-intro">
+      Szybki dostęp do list ofert na wszystkich portalach. Ustaw filtry na każdej karcie, potem wróć do zakładki Scraper.
+    </p>
+
+    <button id="open-all-portals-btn" class="primary">Otwórz wszystkie strony z pracą</button>
+    <p id="tools-status" class="tools-status hidden"></p>
+
+    <ul id="portal-list" class="portal-list"></ul>
+
+    <p class="tools-placeholder">Więcej opcji pojawi się tutaj w przyszłości.</p>
+  </div>
 
   <footer>
     <a href="#" id="options-link-footer">Ustawienia zapisu i skills →</a>
